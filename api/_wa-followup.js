@@ -10,16 +10,25 @@
  *   - silencio de entre 20 h y 72 h
  *   - mostró intención: mencionó una fecha o mandó 2+ mensajes
  *   - no pidió la baja (lead_data.opt_out) y no recibió seguimiento antes
+ *   - no consultó por fechas desde PRICING_CUTOFF (esas van al equipo, no a /reservar)
  *
  * Orden por fila: marcar followup_sent_at → enviar (si falla el envío, no se reintenta).
  */
 import { supabaseAdmin, logError, json } from './_utils.js'
-import { extractDate, maskPhone } from './_wa-core.js'
+import { extractDate, maskPhone, PRICING_CUTOFF, cutoffMentionNote } from './_wa-core.js'
 
 const MIN_SILENCE_H = 20
 const MAX_SILENCE_H = 72
 const BATCH_LIMIT = 30
 const GRAPH = (process.env.WA_GRAPH_VERSION || 'v23.0').trim()
+
+/** Pidió una fecha desde PRICING_CUTOFF (precios sin cerrar): se deriva al equipo, no se le manda a reservar. */
+function isCutoffLead(messages, ld) {
+  if (ld?.fecha && String(ld.fecha) >= PRICING_CUTOFF) return true
+  const today = new Date().toISOString().slice(0, 10)
+  return messages.some(m => m?.role === 'user' && typeof m.content === 'string' &&
+    ((extractDate(m.content, today) || '') >= PRICING_CUTOFF || !!cutoffMentionNote(m.content, today)))
+}
 
 function hasIntent(messages) {
   const userMsgs = messages.filter(m => m?.role === 'user' && typeof m.content === 'string')
@@ -70,7 +79,7 @@ export default async function waFollowup(req, res) {
     const ld = row.lead_data && typeof row.lead_data === 'object' ? row.lead_data : {}
     const messages = Array.isArray(row.messages) ? row.messages : []
     const last = messages[messages.length - 1]
-    if (ld.canal !== 'meta' || ld.opt_out || ld.followup_sent_at || last?.role !== 'assistant' || !hasIntent(messages)) {
+    if (ld.canal !== 'meta' || ld.opt_out || ld.followup_sent_at || last?.role !== 'assistant' || !hasIntent(messages) || isCutoffLead(messages, ld)) {
       skipped++
       continue
     }
