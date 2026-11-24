@@ -29,7 +29,7 @@ import {
   HUMAN_RESPONSE, MEDIA_RESPONSE, TOO_LONG_RESPONSE, RATE_LIMIT_RESPONSE, FALLBACK_RESPONSE,
   isHumanRequest, maskPhone, stripControl, cleanLeadValue, parseSignal, formatTeamMsg,
   logFirstContact, appendLeadToSheet, extractDate, availabilityNote,
-  getConversation, saveConversation, historyForModel, lastUserContent, askModel, addAiUsage,
+  getConversation, saveConversation, historyForModel, lastUserContent, askModel, addAiUsage, cutoffMentionNote,
 } from './_wa-core.js'
 
 const GRAPH = (process.env.WA_GRAPH_VERSION || 'v23.0').trim()
@@ -256,6 +256,9 @@ async function processMessage(m, contact) {
           note = availabilityNote(mentionedDate, null, today)
         }
       }
+    } else {
+      // "para marzo", "el año que viene", "2027": sin día concreto pero dentro del período sin precios
+      note = cutoffMentionNote(userText, today)
     }
 
     // IA (Grok por defecto, Claude de respaldo si está configurado)
