@@ -14,7 +14,7 @@
  */
 import express from 'express'
 import { existsSync, readFileSync } from 'node:fs'
-import { execSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -29,15 +29,26 @@ const APEX_HOST = 'espacioauditorium.com.ar'
 const vercelConfig = JSON.parse(readFileSync(join(__dirname, 'vercel.json'), 'utf8'))
 const GLOBAL_HEADERS = (vercelConfig.headers.find(h => h.source === '/(.*)')?.headers) || []
 
-// Hostinger (preset Express) puede arrancar sin haber corrido `npm run build`:
-// si no hay build, se genera una vez antes de levantar el servidor.
-if (!existsSync(join(DIST, 'index.html'))) {
-  console.log('[build] dist/ no existe: corriendo npm run build…')
-  execSync('npm run build', { cwd: __dirname, stdio: 'inherit' })
+// Hostinger (preset Express) no corre `npm run build` y en runtime no hay `npm` en el PATH:
+// si falta el build, se genera con la API de Vite + inject-meta usando el mismo node.
+// (Sin top-level await: Hostinger carga este archivo con require().)
+async function ensureBuild() {
+  if (existsSync(join(DIST, 'index.html'))) return
+  console.log('[build] dist/ no existe: generando build…')
+  const { build } = await import('vite')
+  await build({ root: __dirname, logLevel: 'warn' })
+  execFileSync(process.execPath, [join(__dirname, 'scripts', 'inject-meta.js')], { cwd: __dirname, stdio: 'inherit' })
+  console.log('[build] listo')
 }
 
+let ready = existsSync(join(DIST, 'index.html'))
 const app = express()
 app.disable('x-powered-by')
+app.use((req, res, next) => {
+  if (ready || req.path.startsWith('/api/')) return next()
+  res.setHeader('Retry-After', '15')
+  res.status(503).send('Sitio iniciando, probá de nuevo en unos segundos.')
+})
 app.set('trust proxy', true)
 
 // --- Headers de seguridad en todas las respuestas ---------------------------
@@ -179,7 +190,11 @@ async function tickCrons() {
 
 app.listen(PORT, () => {
   console.log(`Espacio Auditorium escuchando en :${PORT}`)
-  if (process.env.DISABLE_INTERNAL_CRON === '1') return console.log('[cron] scheduler interno desactivado')
-  if (!process.env.CRON_SECRET) return console.warn('[cron] falta CRON_SECRET: crons desactivados')
-  setInterval(() => { tickCrons().catch(err => console.error('[cron]', err)) }, 20000).unref()
+  if (process.env.DISABLE_INTERNAL_CRON === '1') console.log('[cron] scheduler interno desactivado')
+  else if (!process.env.CRON_SECRET) console.warn('[cron] falta CRON_SECRET: crons desactivados')
+  else setInterval(() => { tickCrons().catch(err => console.error('[cron]', err)) }, 20000).unref()
 })
+
+ensureBuild()
+  .then(() => { ready = true })
+  .catch(err => console.error('[build] falló:', err?.stack || err))
