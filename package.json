@@ -20,7 +20,7 @@
     "@supabase/supabase-js": "^2.109.0",
     "@vercel/functions": "^2.2.13",
     "@vitejs/plugin-react": "^4.7.0",
-    "axios": "^1.20.0",
+    "axios": "^1.21.0",
     "date-fns": "^4.4.0",
     "express": "^5.3.0",
     "mercadopago": "^2.13.0",
