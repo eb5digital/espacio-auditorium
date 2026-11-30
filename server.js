@@ -14,6 +14,7 @@
  */
 import express from 'express'
 import { existsSync, readFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -27,6 +28,13 @@ const APEX_HOST = 'espacioauditorium.com.ar'
 // Headers globales tomados de vercel.json para no duplicar la CSP a mano.
 const vercelConfig = JSON.parse(readFileSync(join(__dirname, 'vercel.json'), 'utf8'))
 const GLOBAL_HEADERS = (vercelConfig.headers.find(h => h.source === '/(.*)')?.headers) || []
+
+// Hostinger (preset Express) puede arrancar sin haber corrido `npm run build`:
+// si no hay build, se genera una vez antes de levantar el servidor.
+if (!existsSync(join(DIST, 'index.html'))) {
+  console.log('[build] dist/ no existe: corriendo npm run build…')
+  execSync('npm run build', { cwd: __dirname, stdio: 'inherit' })
+}
 
 const app = express()
 app.disable('x-powered-by')
