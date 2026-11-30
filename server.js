@@ -14,7 +14,7 @@
  */
 import express from 'express'
 import { existsSync, readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -32,12 +32,20 @@ const GLOBAL_HEADERS = (vercelConfig.headers.find(h => h.source === '/(.*)')?.he
 // Hostinger (preset Express) no corre `npm run build` y en runtime no hay `npm` en el PATH:
 // si falta el build, se genera con la API de Vite + inject-meta usando el mismo node.
 // (Sin top-level await: Hostinger carga este archivo con require().)
+function runNode(args) {
+  return new Promise((ok, fail) => {
+    // stdin ignorado: en Hostinger el proceso principal no puede abrir stdin (EEXIST).
+    const child = spawn(process.execPath, args, { cwd: __dirname, stdio: ['ignore', 'inherit', 'inherit'] })
+    child.on('error', fail)
+    child.on('exit', code => (code === 0 ? ok() : fail(new Error(`${args.join(' ')} salió con código ${code}`))))
+  })
+}
+
 async function ensureBuild() {
   if (existsSync(join(DIST, 'index.html'))) return
   console.log('[build] dist/ no existe: generando build…')
-  const { build } = await import('vite')
-  await build({ root: __dirname, logLevel: 'warn' })
-  execFileSync(process.execPath, [join(__dirname, 'scripts', 'inject-meta.js')], { cwd: __dirname, stdio: 'inherit' })
+  await runNode([join(__dirname, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'])
+  await runNode([join(__dirname, 'scripts', 'inject-meta.js')])
   console.log('[build] listo')
 }
 
