@@ -10,7 +10,8 @@
     "vercel-dev": "vercel dev",
     "lint": "eslint .",
     "check:api": "find api -name '*.js' -print0 | xargs -0 -n1 node --check",
-    "audit:prod": "npm audit --omit=dev --audit-level=high"
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "start": "node server.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
@@ -20,6 +21,7 @@
     "@vercel/functions": "^2.2.13",
     "axios": "^1.20.0",
     "date-fns": "^4.4.0",
+    "express": "^5.3.0",
     "mercadopago": "^2.13.0",
     "nodemailer": "^8.0.11",
     "react": "^18.3.1",
