@@ -15,6 +15,7 @@
  * Importante: las rutas afectadas mandan `Vary: Accept` (en vercel.json) para
  * que ningún CDN sirva markdown a un navegador ni al revés.
  */
+import { wantsMarkdown } from './src/lib/accept.js'
 
 // Rutas con representación Markdown en /[ruta].md — se generan en el build.
 // La home usa /index.md.
@@ -50,21 +51,6 @@ export const config = {
     '/terminos',
     '/privacidad',
   ],
-}
-
-/** ¿El cliente pidió Markdown explícitamente? */
-function wantsMarkdown(accept) {
-  if (!accept) return false
-  // Sólo si nombra text/markdown de forma explícita y no con q=0.
-  return accept
-    .split(',')
-    .map(part => part.trim())
-    .some(part => {
-      const [type, ...params] = part.split(';').map(s => s.trim())
-      if (type !== 'text/markdown' && type !== 'text/x-markdown') return false
-      const q = params.find(p => p.startsWith('q='))
-      return !q || Number(q.slice(2)) > 0
-    })
 }
 
 export default function middleware(request) {
