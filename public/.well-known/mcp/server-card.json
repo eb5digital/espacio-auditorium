@@ -1,0 +1,45 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
+  "name": "espacio-auditorium",
+  "title": "Espacio Auditorium",
+  "version": "1.0.0",
+  "description": "Auditorio boutique para eventos de hasta 36 personas en Recoleta, Buenos Aires. Consultá disponibilidad real de fechas, cotizá un evento con las reglas de negocio vigentes y obtené los datos del espacio. Solo lectura: la reserva se confirma en el sitio con una seña del 30%.",
+  "protocolVersion": "2025-06-18",
+  "websiteUrl": "https://www.espacioauditorium.com.ar/",
+  "documentationUrl": "https://www.espacioauditorium.com.ar/llms.txt",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.espacioauditorium.com.ar/api/mcp"
+    }
+  ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "check_availability",
+      "description": "Devuelve qué fechas están ocupadas en un rango, distinguiendo turno mañana (8:00–13:00) y tarde-noche (14:00–22:00). Las fechas que no aparecen están libres."
+    },
+    {
+      "name": "quote_price",
+      "description": "Calcula el precio total de una reserva: media jornada u 8 horas, horas adicionales, descuento por varios días, IVA y seña. En pesos argentinos."
+    },
+    {
+      "name": "get_venue_info",
+      "description": "Datos del espacio: dirección, cómo llegar, salas y capacidades, equipamiento, horarios, política de cancelación y contacto."
+    }
+  ],
+  "authentication": {
+    "type": "none"
+  },
+  "publisher": {
+    "name": "Espacio Auditorium",
+    "url": "https://www.espacioauditorium.com.ar/",
+    "email": "espacioauditorium@gmail.com"
+  },
+  "privacyPolicyUrl": "https://www.espacioauditorium.com.ar/privacidad",
+  "termsOfServiceUrl": "https://www.espacioauditorium.com.ar/terminos"
+}

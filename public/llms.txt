@@ -1,66 +1,99 @@
 # Espacio Auditorium
 
-## Qué es
-Espacio Auditorium es un espacio de eventos y reuniones boutique ubicado en Recoleta, Buenos Aires, Argentina. Es el único auditorio de estas características en el barrio de Recoleta. Cuenta con tres salas disponibles para alquilar: Sala Gaudi, Sala Pollock y Sala Miro. El precio incluye acceso a las tres salas durante el tiempo contratado.
+> Auditorio boutique para eventos de hasta 36 personas en Recoleta, Buenos Aires. El precio incluye el piso completo con sus tres salas y un solo evento por día. Cotización y reserva 100% online, con seña del 30% por Mercado Pago.
 
-## Ubicación
-Marcelo T. de Alvear 2153, 2° Piso, Recoleta, CABA, Argentina. C.P. C1122.
-Frente a la Facultad de Odontología de la UBA, a dos cuadras de la Facultad de Medicina. Acceso por subte Línea D (estaciones Pueyrredón o Facultad de Medicina). Múltiples líneas de colectivo por Av. Santa Fe y Av. Pueyrredón. Estacionamiento a metros del espacio.
+Espacio Auditorium es el único auditorio de estas características en el barrio de Recoleta. Está en Marcelo T. de Alvear 2153, 2° piso (C1122), frente a la Facultad de Odontología de la UBA y a dos cuadras de Facultad de Medicina. Se llega en subte por la Línea D (estaciones Pueyrredón o Facultad de Medicina) y por múltiples líneas de colectivo que circulan por Av. Santa Fe y Av. Pueyrredón. Hay estacionamientos pagos a metros del edificio, aunque el espacio no cuenta con cochera propia. Abre de lunes a domingo, de 8:00 a 22:00 hs.
+
+Se contrata el espacio completo, no una sala suelta: quien reserva accede a las tres salas (Gaudi, Pollock y Miró) durante todo el tiempo contratado, y no comparte el piso con otro cliente.
+
+## Páginas principales
+
+- [Inicio](https://www.espacioauditorium.com.ar/): qué es el espacio, para qué se usa y cómo reservar.
+- [Quiénes somos](https://www.espacioauditorium.com.ar/nosotros): qué es Espacio Auditorium, cómo trabaja y qué lo diferencia.
+- [Las 3 salas](https://www.espacioauditorium.com.ar/salas): capacidad, equipamiento y fotos de Gaudi, Pollock y Miró.
+- [Cotizador online](https://www.espacioauditorium.com.ar/cotizar): precio al instante según fecha, duración y horario.
+- [Reservar](https://www.espacioauditorium.com.ar/reservar): confirmación de la fecha con seña del 30% por Mercado Pago.
+- [Contacto](https://www.espacioauditorium.com.ar/contacto): dirección, WhatsApp, email, horarios y cómo llegar.
+
+## Usos del espacio
+
+- [Conferencias y charlas](https://www.espacioauditorium.com.ar/conferencias): auditorio para 36 personas con proyector HDMI y acústica profesional.
+- [Capacitaciones](https://www.espacioauditorium.com.ar/capacitaciones): jornadas corporativas con las tres salas para dividir grupos.
+- [Workshops](https://www.espacioauditorium.com.ar/workshops): mobiliario flexible y rotafolios para trabajo en equipo.
+- [Podcast y streaming](https://www.espacioauditorium.com.ar/podcast-y-streaming): acústica e iluminación para grabación y transmisión en vivo.
+- [Lanzamientos](https://www.espacioauditorium.com.ar/lanzamientos): venue exclusivo para presentaciones de productos y programas.
+
+## Para agentes
+
+- [Servidor MCP](https://www.espacioauditorium.com.ar/api/mcp): disponibilidad real, cotización y datos del venue vía Model Context Protocol (solo lectura).
+- [MCP Server Card](https://www.espacioauditorium.com.ar/.well-known/mcp/server-card.json): descripción del servidor y sus herramientas.
+- [Sitemap](https://www.espacioauditorium.com.ar/sitemap.xml): todas las URLs indexables.
+- Cada página tiene una versión Markdown en `/[ruta].md` (por ejemplo [/salas.md](https://www.espacioauditorium.com.ar/salas.md)), también servida ante `Accept: text/markdown`.
+
+## Legal
+
+- [Términos y condiciones](https://www.espacioauditorium.com.ar/terminos): precios, reserva, cancelación y uso del espacio.
+- [Política de privacidad](https://www.espacioauditorium.com.ar/privacidad): tratamiento de datos personales conforme a la Ley 25.326.
 
 ## Salas
+
 - **Sala Gaudi**: capacidad 36 personas en formato auditorio, proyector HDMI, rotafolio. Ideal para conferencias, streaming y grabaciones de video.
 - **Sala Pollock**: capacidad 12 personas, TV 42" HDMI. Ideal para reuniones de equipo y capacitaciones.
-- **Sala Miro**: capacidad 15 personas, TV 42" HDMI y rotafolio. Ideal para workshops y mesas redondas.
+- **Sala Miró**: capacidad 15 personas, TV 42" HDMI y rotafolio. Ideal para workshops y mesas redondas.
 - Todas las salas incluyen WiFi 100MB y aire acondicionado.
 
-## Precios (sin IVA)
-- Media jornada (4 horas, turno mañana 8:00–13:00 o tarde/noche 14:00–22:00): $520.000 ARS
-- Jornada completa (8 horas, 8:00–22:00): $780.000 ARS
-- Hora adicional: $130.000 ARS
-- Descuento del 15% para reservas de 4 días o más (se aplica automáticamente)
-- Se requiere una seña del 30% para confirmar la reserva (vía Mercado Pago: tarjeta, transferencia o débito)
+## Precios y condiciones
+
+Los valores se expresan en pesos argentinos y sin IVA. El precio vigente de cada reserva es el que muestra el cotizador al confirmar; la herramienta `quote_price` del servidor MCP devuelve el total exacto con impuestos, descuentos y seña.
+
+- Media jornada (4 horas, turno mañana 8:00–13:00 o tarde/noche 14:00–22:00): $520.000
+- Jornada completa (8 horas, 8:00–22:00): $780.000
+- Hora adicional: $130.000
+- Descuento del 15% para reservas de 4 días o más, aplicado automáticamente
+- Se requiere una seña del 30% para confirmar la reserva (Mercado Pago: tarjeta, transferencia o débito)
 - El saldo del 70% se abona hasta 5 días antes del evento
 
 ## Política de cancelación
+
 - La seña del 30% no es reembolsable.
-- La fecha puede reprogramarse con al menos 7 días de anticipación sin costo adicional.
+- La fecha puede reprogramarse con al menos 7 días de anticipación, sin costo adicional y sujeta a disponibilidad.
 - El saldo (70%) es totalmente reembolsable si se cancela con más de 5 días de anticipación.
 
 ## Usos frecuentes
-Capacitaciones corporativas, jornadas de trabajo, presentaciones de productos, seminarios, conferencias, clases magistrales, streamings en vivo, grabaciones de video, podcasts, talleres, workshops, reuniones de directorio, networking, lanzamientos.
 
-## Cómo reservar
-Reserva 100% online en https://espacioauditorium.com.ar — se elige fecha, duración y horario en el cotizador, se abona la seña por Mercado Pago y la confirmación es inmediata y automática (sin llamadas, sin esperar respuesta).
-
-## Calificación y reseñas
-- Calificación en Google: 4.9 estrellas (una de las mejor calificadas de CABA en su categoría)
-- Reseñas reales de clientes disponibles en el perfil de Google Business
-
-## Horarios
-Lunes a domingo, 8:00 a 22:00 hs.
+Capacitaciones corporativas, jornadas de trabajo, presentaciones de productos, seminarios, conferencias, clases magistrales, streamings en vivo, grabaciones de video, podcasts, talleres, workshops, reuniones de directorio, networking y lanzamientos.
 
 ## Contacto
-- Web: https://espacioauditorium.com.ar
+
+- Web: https://www.espacioauditorium.com.ar
 - WhatsApp: +54 9 11 3825-5877
 - Email: espacioauditorium@gmail.com
 - Instagram: https://www.instagram.com/espacioauditoriumeventos/
+- Dirección: Marcelo T. de Alvear 2153, 2° Piso, Recoleta, CABA (C1122), Argentina
 
 ## Preguntas frecuentes
 
 **¿El precio es por sala o por el espacio completo?**
-El precio es por el espacio completo. Al reservar tenés acceso a las tres salas (Gaudi, Pollock y Miro) durante el tiempo contratado.
+El precio es por el espacio completo. Al reservar tenés acceso a las tres salas (Gaudi, Pollock y Miró) durante el tiempo contratado.
 
 **¿Hay descuentos?**
-Sí. Contratando 4 días o más accedés a un 15% de descuento automático.
+Sí. Contratando 4 días o más se aplica un 15% de descuento automático.
 
 **¿Se puede hacer streaming o grabar video?**
-Sí. La Sala Gaudi ya fue usada para streamings en vivo y grabaciones. La acústica e iluminación son ideales para producción de contenido.
+Sí. La Sala Gaudi ya fue usada para streamings en vivo y grabaciones. La acústica e iluminación son adecuadas para producción de contenido.
 
 **¿Tienen estacionamiento?**
-No tienen estacionamiento propio, pero hay múltiples cocheras a metros del espacio.
+No hay cochera propia, pero sí varias cocheras pagas a metros del espacio.
 
 **¿Se puede personalizar la disposición de las salas?**
-Sí, la disposición de mesas y sillas es flexible según el tipo de evento (auditorio, reunión, workshop, etc.).
+Sí. La disposición de mesas y sillas es flexible según el tipo de evento (auditorio, reunión, workshop, etc.).
 
 **¿Hay catering o coffee break?**
-No ofrecen catering propio, pero el espacio permite el ingreso de catering externo.
+No se ofrece catering propio, pero se permite el ingreso de catering externo.
+
+**¿Se puede reservar desde un agente de IA?**
+No. El servidor MCP es de solo lectura: permite consultar disponibilidad y cotizar, pero la reserva se confirma siempre en el sitio con el pago de la seña.
+
+## Uso del contenido
+
+Este contenido puede indexarse en buscadores y citarse en respuestas de asistentes de IA. No está autorizado su uso para entrenamiento de modelos (`Content-Signal: search=yes, ai-input=yes, ai-train=no`).
