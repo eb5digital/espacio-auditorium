@@ -190,10 +190,24 @@ async function handleRpc(message) {
     case 'tools/call': {
       const name = params.name
       const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {}
-      if (name === 'check_availability') return rpcResult(id, await checkAvailability(args))
-      if (name === 'quote_price') return rpcResult(id, quotePrice(args))
-      if (name === 'get_venue_info') return rpcResult(id, getVenueInfo())
-      return rpcError(id, -32602, `Tool desconocida: ${name}`)
+      const impl = { check_availability: checkAvailability, quote_price: quotePrice, get_venue_info: getVenueInfo }[name]
+      if (!impl) return rpcError(id, -32602, `Tool desconocida: ${name}`)
+
+      // Un fallo de la tool (Calendar caído, falta de credenciales) se devuelve
+      // como resultado con isError, no como excepción: si se escapara, la
+      // respuesta dejaría de ser JSON-RPC válido y rompería al cliente MCP.
+      try {
+        return rpcResult(id, await impl(args))
+      } catch (err) {
+        console.error(`[mcp] tool ${name} falló:`, err)
+        return rpcResult(id, {
+          isError: true,
+          content: [{
+            type: 'text',
+            text: `La herramienta "${name}" no está disponible en este momento. Reintentá en unos minutos o escribinos por WhatsApp al ${VENUE.whatsapp}.`,
+          }],
+        })
+      }
     }
 
     default:
