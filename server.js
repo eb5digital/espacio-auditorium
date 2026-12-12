@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { wantsMarkdown } from './src/lib/accept.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DIST = join(__dirname, 'dist')
@@ -60,8 +61,14 @@ app.use((req, res, next) => {
 app.set('trust proxy', true)
 
 // --- Headers de seguridad en todas las respuestas ---------------------------
+// Link (RFC 8288) le da a un agente el camino a la documentación y al servidor
+// MCP sin tener que parsear el HTML.
+const LINK_HEADER = '</llms.txt>; rel="alternate"; type="text/plain"; title="Documentacion para agentes", '
+  + '</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"; title="MCP Server Card"'
+
 app.use((req, res, next) => {
   for (const { key, value } of GLOBAL_HEADERS) res.setHeader(key, value)
+  if (!req.path.startsWith('/api/')) res.setHeader('Link', LINK_HEADER)
   next()
 })
 
@@ -146,10 +153,32 @@ app.all('/api/:name', (req, res) => {
 
 app.all('/api/*splat', (req, res) => res.status(404).json({ error: 'Not found' }))
 
+// --- Markdown para agentes (Accept: text/markdown) --------------------------
+// Equivale a middleware.js en Vercel. No hace falta una lista de rutas: sirve el
+// .md si el build lo generó, así que nunca puede desincronizarse del prerender.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+  // Vary en toda página: la misma URL puede responder HTML o Markdown y ningún
+  // CDN debe servirle a un navegador lo que cacheó para un agente.
+  if (!req.path.startsWith('/api/')) res.setHeader('Vary', 'Accept')
+  if (!wantsMarkdown(req.headers.accept)) return next()
+
+  const clean = req.path.replace(/\/+$/, '')
+  const candidate = clean ? resolve(DIST, '.' + clean + '.md') : join(DIST, 'index.md')
+  if (!candidate.startsWith(DIST + sep) || !existsSync(candidate)) return next()
+
+  res.type('text/markdown; charset=utf-8')
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400')
+  return res.sendFile(candidate)
+})
+
 // --- Estáticos -------------------------------------------------------------------
 const WEEK = 'public, max-age=604800, stale-while-revalidate=86400'
 app.use(express.static(DIST, {
   redirect: false,
+  // El MCP Server Card vive en /.well-known/: sin esto Express no sirve rutas
+  // que empiezan con punto.
+  dotfiles: 'allow',
   setHeaders(res, filePath) {
     const rel = filePath.slice(DIST.length).replaceAll('\\', '/')
     if (rel.startsWith('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
@@ -165,9 +194,15 @@ app.use((req, res) => {
     res.setHeader('Cache-Control', 'no-store')
   }
   const clean = req.path.replace(/\/+$/, '')
+  if (!clean) return res.sendFile(join(DIST, 'index.html'))
+
+  // Sólo las rutas que el prerender generó existen de verdad. Cualquier otra
+  // devuelve 404: para un agente, un 200 significa "esta página existe".
   const candidate = resolve(DIST, '.' + clean, 'index.html')
-  const file = clean && candidate.startsWith(DIST + sep) && existsSync(candidate) ? candidate : join(DIST, 'index.html')
-  res.sendFile(file)
+  if (candidate.startsWith(DIST + sep) && existsSync(candidate)) return res.sendFile(candidate)
+
+  res.setHeader('Cache-Control', 'no-store')
+  return res.status(404).sendFile(join(DIST, '404.html'))
 })
 
 // --- Crons (equivalente a "crons" de vercel.json, horarios en UTC) ---------------

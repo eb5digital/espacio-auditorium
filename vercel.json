@@ -158,7 +158,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"Documentación para agentes\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\"; title=\"MCP Server Card\""
+          "value": "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"Documentacion para agentes\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\"; title=\"MCP Server Card\""
         }
       ]
     },
