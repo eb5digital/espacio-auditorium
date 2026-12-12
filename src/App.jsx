@@ -18,6 +18,9 @@ const WorkshopsPage = lazy(() => import('./pages/WorkshopsPage'))
 const PodcastStreamingPage = lazy(() => import('./pages/PodcastStreamingPage'))
 const LanzamientosPage = lazy(() => import('./pages/LanzamientosPage'))
 const PrivacidadPage = lazy(() => import('./pages/PrivacidadPage'))
+const ContactoPage = lazy(() => import('./pages/ContactoPage'))
+const NosotrosPage = lazy(() => import('./pages/NosotrosPage'))
+const TerminosPage = lazy(() => import('./pages/TerminosPage'))
 
 function RouteFallback() {
   return <div style={{ minHeight: '100vh' }} aria-busy="true" aria-label="Cargando" />
@@ -55,6 +58,9 @@ export default function App() {
             <Route path="/podcast-y-streaming" element={<PodcastStreamingPage />} />
             <Route path="/lanzamientos" element={<LanzamientosPage />} />
             <Route path="/privacidad" element={<PrivacidadPage />} />
+            <Route path="/nosotros" element={<NosotrosPage />} />
+            <Route path="/contacto" element={<ContactoPage />} />
+            <Route path="/terminos" element={<TerminosPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

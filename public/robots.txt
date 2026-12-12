@@ -1,6 +1,15 @@
+# Espacio Auditorium — https://www.espacioauditorium.com.ar
+#
+# Content-Signal declara cómo puede usarse este contenido (content-signals.org):
+#   search=yes     → indexar y enlazar desde buscadores
+#   ai-input=yes   → citar en respuestas de asistentes de IA
+#   ai-train=no    → no usar para entrenar modelos
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin
 Disallow: /api/
+# El servidor MCP sí es público: lo anuncia /.well-known/mcp/server-card.json
+Allow: /api/mcp
 
 Sitemap: https://www.espacioauditorium.com.ar/sitemap.xml

@@ -41,6 +41,7 @@ export function SiteFooter() {
         {/* El espacio */}
         <div>
           <span className="footer-head">El espacio</span>
+          <FooterLink to="/nosotros" label="Quiénes somos" />
           <FooterLink to="/salas" label="Las 3 salas" />
           <FooterLink href={MATTERPORT_URL} label="Tour virtual 360°" external />
           <FooterLink to="/cotizar" label="Cotizador online" />
@@ -60,6 +61,7 @@ export function SiteFooter() {
         {/* Contacto */}
         <div>
           <span className="footer-head">Contacto</span>
+          <FooterLink to="/contacto" label="Dirección y horarios" />
           <FooterLink href="https://wa.me/5491138255877?text=Hola%2C%20quiero%20info%20sobre%20el%20espacio" label="WhatsApp" external />
           <FooterLink href="https://www.instagram.com/espacioauditoriumeventos/" label="Instagram" external />
           <FooterLink href="https://maps.app.goo.gl/5yXfCeKArFk4hwYv8" label="Google Maps" external />
@@ -67,7 +69,11 @@ export function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        <span>© 2026 Espacio Auditorium · Todos los derechos reservados · <Link to="/privacidad" className="footer-link" style={{ display: 'inline' }}>Política de privacidad</Link></span>
+        <span>
+          © 2026 Espacio Auditorium · Todos los derechos reservados ·{' '}
+          <Link to="/terminos" className="footer-link" style={{ display: 'inline' }}>Términos y condiciones</Link> ·{' '}
+          <Link to="/privacidad" className="footer-link" style={{ display: 'inline' }}>Política de privacidad</Link>
+        </span>
         <a href="https://www.emibugliolo.com/" target="_blank" rel="noopener noreferrer">
           Desarrollado por emibugliolo.com
         </a>
