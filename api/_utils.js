@@ -108,8 +108,27 @@ export function safeError(res, context, err, publicMessage = 'Error interno. Int
 }
 
 export function logError(context, err, extra = {}) {
-  const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
-  console.error(`[${context}]`, detail, Object.keys(extra).length ? JSON.stringify(extra) : '')
+  console.error(`[${context}]`, describeError(err), Object.keys(extra).length ? JSON.stringify(extra) : '')
+}
+
+/**
+ * Los errores de Supabase y de fetch llegan como objetos planos, no como Error.
+ * String(objeto) da "[object Object]", que no dice nada: hay que serializarlos
+ * o el log queda inservible justo cuando más se necesita.
+ */
+function describeError(err) {
+  if (err instanceof Error) {
+    const cause = err.cause ? ` | cause: ${describeError(err.cause)}` : ''
+    return `${err.name}: ${err.message}${cause}`
+  }
+  if (err && typeof err === 'object') {
+    try {
+      return JSON.stringify(err).slice(0, 500)
+    } catch {
+      return Object.prototype.toString.call(err)
+    }
+  }
+  return String(err)
 }
 
 // ---------------------------------------------------------------------------

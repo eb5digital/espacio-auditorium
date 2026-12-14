@@ -13,7 +13,7 @@
  * Si cambiás vercel.json, revisá que este archivo siga en sintonía.
  */
 import express from 'express'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { join, dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -205,20 +205,57 @@ app.use((req, res) => {
   return res.status(404).sendFile(join(DIST, '404.html'))
 })
 
-// --- Crons (equivalente a "crons" de vercel.json, horarios en UTC) ---------------
+// --- Crons -------------------------------------------------------------------
+// LiteSpeed mata el proceso tras 5 minutos sin tráfico ("lsnode: no request in
+// 300 seconds, exit"), así que un setInterval no alcanza: el proceso casi nunca
+// está vivo a las 11:00 UTC exactas. Dos cambios:
+//   1. "Catch-up": en vez de exigir el minuto justo, se corre si ya pasó la hora
+//      de hoy y todavía no se ejecutó. El primer request después de esa hora lo
+//      dispara.
+//   2. El registro de ejecución va a disco, no a memoria. Antes era un Map, así
+//      que un reinicio dentro del mismo minuto podía mandar los recordatorios
+//      dos veces al mismo cliente.
 const CRONS = [
   { path: '/api/cron-daily', hourUtc: 11, minuteUtc: 0 },
   { path: '/api/keep-alive', hourUtc: 9, minuteUtc: 0 },
 ]
-const lastRun = new Map()
+const CRON_STATE = join(__dirname, '.cron-state.json')
+
+function readCronState() {
+  try {
+    return JSON.parse(readFileSync(CRON_STATE, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+function writeCronState(state) {
+  try {
+    writeFileSync(CRON_STATE, JSON.stringify(state))
+  } catch (err) {
+    console.error('[cron] no se pudo guardar el estado:', err?.message || err)
+  }
+}
+
+let cronRunning = false
 
 async function tickCrons() {
+  if (cronRunning) return
   const now = new Date()
   const day = now.toISOString().slice(0, 10)
+  const minutesNow = now.getUTCHours() * 60 + now.getUTCMinutes()
+  const state = readCronState()
+
   for (const c of CRONS) {
-    if (now.getUTCHours() !== c.hourUtc || now.getUTCMinutes() !== c.minuteUtc) continue
-    if (lastRun.get(c.path) === day) continue
-    lastRun.set(c.path, day)
+    if (minutesNow < c.hourUtc * 60 + c.minuteUtc) continue // todavía no es la hora
+    if (state[c.path] === day) continue                      // ya corrió hoy
+
+    // Se marca ANTES de ejecutar: si el proceso muere a mitad, preferimos
+    // saltear una corrida antes que repetir mails a clientes.
+    state[c.path] = day
+    writeCronState(state)
+
+    cronRunning = true
     try {
       const resp = await fetch(`http://127.0.0.1:${PORT}${c.path}`, {
         headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
@@ -226,16 +263,25 @@ async function tickCrons() {
       })
       console.log(`[cron] ${c.path} → ${resp.status}`)
     } catch (err) {
-      console.error(`[cron] ${c.path} falló`, err)
+      console.error(`[cron] ${c.path} falló:`, err?.message || err)
+    } finally {
+      cronRunning = false
     }
   }
 }
 
+function startCrons() {
+  if (process.env.DISABLE_INTERNAL_CRON === '1') return console.log('[cron] scheduler interno desactivado')
+  if (!process.env.CRON_SECRET) return console.warn('[cron] falta CRON_SECRET: crons desactivados')
+  // Al arrancar se revisa enseguida: el proceso puede haber estado muerto
+  // justo a la hora programada.
+  setTimeout(() => { tickCrons().catch(err => console.error('[cron]', err)) }, 5000).unref()
+  setInterval(() => { tickCrons().catch(err => console.error('[cron]', err)) }, 60000).unref()
+}
+
 app.listen(PORT, () => {
   console.log(`Espacio Auditorium escuchando en :${PORT}`)
-  if (process.env.DISABLE_INTERNAL_CRON === '1') console.log('[cron] scheduler interno desactivado')
-  else if (!process.env.CRON_SECRET) console.warn('[cron] falta CRON_SECRET: crons desactivados')
-  else setInterval(() => { tickCrons().catch(err => console.error('[cron]', err)) }, 20000).unref()
+  startCrons()
 })
 
 ensureBuild()

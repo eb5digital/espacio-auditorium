@@ -45,3 +45,6 @@ Claude outputs/
 docs/AUDITORIA-2026-09.md
 .vercel
 .env*
+
+# Estado de los crons (se genera en runtime)
+.cron-state.json
